@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>lab6</title>
+</head>
+
+<body>
+    <h3 class="header">LAB-6</h3>
+
+
+    <form id="commentForm">
+        <div class="fields">
+            <div class="btns">
+
+                <button type="button" class="btn" id="like_btn">
+                    👍
+                </button>
+                <button type="button" class="btn" id="dislike_btn">
+                    👎
+                </button>
+
+
+            </div>
+            <input type="text" name="name" placeholder="Name">
+            <textarea name="comment" id="commentField" placeholder="Comment"></textarea>
+            <input type="submit" value="Submit">
+        </div>
+
+    </form>
+    <div class="comments" id="comments">
+
+    </div>
+    <script>
+        const comments = [
+            {
+                userId: 1,
+                name: "Ahmad",
+                content: "Great post!",
+                time: "2022-01-01T12:00:00Z",
+                rating: "like",
+            },
+            {
+                userId: 2,
+                name: "Abdullah",
+                content: "I agree.",
+                time: "2022-01-01T12:05:00Z",
+                rating: null,
+            },
+            {
+                userId: 3,
+                content: "I disagree.",
+                name: "Saif",
+                time: "2022-01-01T12:10:00Z",
+                rating: "dislike",
+            },
+            {
+                userId: 4,
+                content: "Looking forward to more updates.",
+                name: "Fahad",
+                time: "2022-01-01T12:15:00Z",
+                rating: "like",
+            },
+            {
+                userId: 5,
+                content: "Well explained, thanks!",
+                name: "Khalid",
+                time: "2022-01-01T12:20:00Z",
+                rating: null,
+            },
+        ];
+
+        let like = 10;
+        let dislike = 20;
+        let selectedRating = null; // 'like' | 'dislike' | null
+
+        const like_btn = document.getElementById("like_btn");
+        const dislike_btn = document.getElementById("dislike_btn");
+        const commentForm = document.getElementById("commentForm");
+        const commentsContainer = document.getElementById("comments");
+
+        like_btn.dataset.count = like;
+        dislike_btn.dataset.count = dislike;
+
+        const updateSelectionUI = () => {
+            like_btn.classList.toggle("selected", selectedRating === "like");
+            dislike_btn.classList.toggle("selected", selectedRating === "dislike");
+        };
+
+        like_btn.addEventListener("click", () => {
+            selectedRating = (selectedRating === "like") ? null : "like";
+            updateSelectionUI();
+        });
+
+        dislike_btn.addEventListener("click", () => {
+            selectedRating = (selectedRating === "dislike") ? null : "dislike";
+            updateSelectionUI();
+        });
+
+        const formatTime = (timeStr) => {
+            try {
+                const date = new Date(timeStr);
+                if (!isNaN(date.getTime())) {
+                    return date.toLocaleDateString([], { month: "short", day: "numeric" }) +
+                        " " + date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                }
+            } catch (e) { }
+            return timeStr;
+        };
+
+        const createCommentElement = (comment) => {
+            const commentElement = document.createElement("div");
+            commentElement.classList.add("comment");
+
+            let badgeHtml = "";
+            if (comment.rating === "like") {
+                badgeHtml = `<span class="comment-badge like">👍 Liked</span>`;
+            } else if (comment.rating === "dislike") {
+                badgeHtml = `<span class="comment-badge dislike">👎 Disliked</span>`;
+            }
+
+            commentElement.innerHTML = `
+                <div class="comment-header">
+                    <div class="comment-user-info">
+                        <span class="comment-name">${comment.name}</span>
+                        ${badgeHtml}
+                    </div>
+                    <span class="comment-time">${formatTime(comment.time)}</span>
+                </div>
+                <div class="comment-content">${comment.content}</div>
+            `;
+            return commentElement;
+        };
+
+        const renderComments = () => {
+            commentsContainer.innerHTML = "";
+            comments.forEach(comment => {
+                commentsContainer.appendChild(createCommentElement(comment));
+            });
+        };
+
+        renderComments();
+
+        commentForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const nameInput = commentForm.elements["name"];
+            const commentInput = commentForm.elements["comment"];
+
+            const name = nameInput.value.trim();
+            const content = commentInput.value.trim();
+
+            if (!name || !content) {
+                alert("Please enter both your name and comment.");
+                return;
+            }
+
+            if (selectedRating === "like") {
+                like++;
+                like_btn.dataset.count = like;
+            } else if (selectedRating === "dislike") {
+                dislike++;
+                dislike_btn.dataset.count = dislike;
+            }
+
+            const newComment = {
+                userId: comments.length + 1,
+                name: name,
+                content: content,
+                time: new Date().toISOString(),
+                rating: selectedRating,
+            };
+
+            comments.unshift(newComment);
+            commentsContainer.prepend(createCommentElement(newComment));
+
+            commentForm.reset();
+            selectedRating = null;
+            updateSelectionUI();
+        });
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f7f9fa;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .fields {
+            display: flex;
+            flex-direction: column;
+            width: 480px;
+            max-width: 100%;
+            margin: auto;
+            border: 1px solid #e1e4e8;
+            border-radius: 12px;
+            padding: 16px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .btns {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 12px;
+        }
+
+        .btn {
+            position: relative;
+            width: 52px;
+            height: 52px;
+            font-size: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px dashed #b18e82;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.08);
+        }
+
+        .btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Top-right badge */
+        .btn::after {
+            content: attr(data-count);
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background-color: #333;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px;
+            border-radius: 9px;
+            padding: 0 4px;
+            text-align: center;
+            transition: transform 0.15s ease;
+        }
+
+        #like_btn {
+            background-color: rgb(220, 255, 220);
+            border-color: #88c788;
+        }
+
+        #dislike_btn {
+            background-color: rgb(255, 225, 225);
+            border-color: #e59999;
+        }
+
+        /* Selection styling */
+        .btn.selected {
+            border-style: solid;
+            border-width: 3px;
+            transform: scale(1.1);
+        }
+
+        #like_btn.selected {
+            border-color: #2b9e38;
+            box-shadow: 0 0 0 3px rgba(43, 158, 56, 0.25);
+        }
+
+        #dislike_btn.selected {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.25);
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 9px 12px;
+            margin: 6px 0;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #0969da;
+            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);
+        }
+
+        textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        input[type="submit"] {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            background-color: #2da44e;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #2c974b;
+        }
+
+        /* Compact Comments List */
+        .comments {
+            width: 480px;
+            max-width: 100%;
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .comment {
+            background-color: #ffffff;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            padding: 10px 14px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .comment-user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comment-name {
+            font-weight: 600;
+            font-size: 13px;
+            color: #24292f;
+        }
+
+        .comment-badge {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .comment-badge.like {
+            background-color: #dafbe1;
+            color: #1a7f37;
+        }
+
+        .comment-badge.dislike {
+            background-color: #ffebe9;
+            color: #cf222e;
+        }
+
+        .comment-time {
+            font-size: 11px;
+            color: #6e7781;
+        }
+
+        .comment-content {
+            font-size: 13px;
+            color: #424a53;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+    </style>
+</body>
+
+</html>

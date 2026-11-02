@@ -484,6 +484,7 @@ function filterPlayers(playersArr) {
     const searchVal = document.getElementById("search").value.toLowerCase();
     const teamVal = document.getElementById("team-filter").value;
 
+
     return playersArr.filter(player => {
         const searchMatch = player.name.toLowerCase().includes(searchVal) ||
             player.team.toLowerCase().includes(searchVal);
@@ -529,3 +530,33 @@ const darkModeBtn = document.getElementById("dark-mode-toggle");
 darkModeBtn.addEventListener("click", () => {
     document.body.classList.toggle("dark-mode");
 });
+
+
+
+
+
+// const scores = [10, 20, 30];
+// You want to create a new array where 5 points are added to every score (so it becomes [15, 25, 35]).
+// Question: Should you use .forEach() or .map() for this, a
+
+
+
+
+// const scores = [10, 20, 30];
+
+// const scoresIncreased = scores.map(score => score + 5);
+
+
+// Imagine you have an array of team names where some are repeated:
+// Question: How would you use new Set and the spread operator (...) to create a new array called 
+// uniqueTeams that contains only unique values (["LAL", "BOS", "CHI"])? 
+// Write your code snippet below!
+
+
+const teams = ["LAL", "BOS", "LAL", "CHI", "BOS"];
+
+function giveUniqueTeams() {
+    return [...new Set(teams)];
+}
+
+console.log(giveUniqueTeams());
