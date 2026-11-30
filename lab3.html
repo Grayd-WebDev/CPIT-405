@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 3</title>
+    <style>
+        /* Task 1 */
+        .image-preview img {
+            border: 30px solid;
+            border-color: skyblue lightpink lightgreen #ffefd5;
+        }
+
+        /* Task 2 CSS */
+        p > span { color: red; }
+        #header span { color: pink; }
+        span { color: green; }
+        #header *:last-child { color: orange; }
+        #header span:first-child:hover { color: blue; }
+
+        /* Table styling */
+        table, th, td {
+            border: 1px solid black;
+            border-collapse: collapse;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Lab 3: CSS Structure and Properties</h1>
+
+    <h2>Task 1</h2>
+    <div class="image-preview">
+        <img src="https://cpit405.gitlab.io/images/KAU_logo.png" alt="KAU Logo">
+    </div>
+
+    <h2>Task 2</h2>
+    <div id="header">
+        <span class="myclass1">Every</span>
+        <span class="myclass2">one can</span>
+        <span class="myclass3">success.</span>
+    </div>
+    <p>
+        One machine can do the work of fifty ordinary men.
+        <span class="myclass4">No machine can do the work of one extraordinary man.</span>
+    </p>
+
+    <br>
+
+    <table>
+        <tr>
+            <th></th>
+            <th>color</th>
+            <th>color when mouse over</th>
+        </tr>
+        <tr>
+            <td><b>span.myclass1</b></td>
+            <td>pink</td>
+            <td>blue</td>
+        </tr>
+        <tr>
+            <td><b>span.myclass2</b></td>
+            <td>pink</td>
+            <td>pink</td>
+        </tr>
+        <tr>
+            <td><b>span.myclass3</b></td>
+            <td>orange</td>
+            <td>orange</td>
+        </tr>
+        <tr>
+            <td><b>span.myclass4</b></td>
+            <td>red</td>
+            <td>red</td>
+        </tr>
+    </table>
+
+</body>
+</html>
