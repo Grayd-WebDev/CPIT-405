@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unsplash API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+
+        .controls {
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        input[type="text"] {
+            padding: 10px 14px;
+            font-size: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 340px;
+            max-width: 90%;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 10px 16px;
+            font-size: 14px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #status {
+            font-size: 16px;
+            margin: 20px 0;
+            color: #555;
+        }
+
+        #gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .photo-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Unsplash API</h1>
+
+    <div class="controls">
+        <div class="input-group">
+            <input type="text" id="accessKey" placeholder="Unsplash Access Key">
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="searchInput" placeholder="Search (e.g. Makkah)" value="Makkah">
+        </div>
+
+        <div class="btn-group">
+            <button id="btnXhr">Search using XHR</button>
+            <button id="btnPromises">Search using fetch (promises)</button>
+            <button id="btnAsync">Search using fetch (async/await)</button>
+        </div>
+    </div>
+
+    <div id="status"></div>
+    <div id="gallery"></div>
+
+    <script>
+        const accessKeyInput = document.getElementById("accessKey");
+        const searchInput = document.getElementById("searchInput");
+        const btnXhr = document.getElementById("btnXhr");
+        const btnPromises = document.getElementById("btnPromises");
+        const btnAsync = document.getElementById("btnAsync");
+        const gallery = document.getElementById("gallery");
+        const statusText = document.getElementById("status");
+
+        const savedKey = localStorage.getItem("unsplash_key");
+        if (savedKey) {
+            accessKeyInput.value = savedKey;
+        }
+
+        function getKey() {
+            const key = accessKeyInput.value.trim();
+            if (!key) {
+                alert("Please enter your Unsplash Access Key.");
+                return null;
+            }
+            localStorage.setItem("unsplash_key", key);
+            return key;
+        }
+
+        function displayImages(photos) {
+            gallery.innerHTML = "";
+            statusText.textContent = "";
+
+            if (!photos || photos.length === 0) {
+                statusText.textContent = "No images found.";
+                return;
+            }
+
+            photos.forEach(photo => {
+                const card = document.createElement("div");
+                card.className = "photo-card";
+
+                const img = document.createElement("img");
+                img.src = photo.urls.regular;
+                img.alt = photo.alt_description || "Unsplash Photo";
+
+                card.appendChild(img);
+                gallery.appendChild(card);
+            });
+        }
+
+        function searchXHR(query, key) {
+            statusText.textContent = "Loading with XHR...";
+            gallery.innerHTML = "";
+
+            const xhr = new XMLHttpRequest();
+            const url = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=12`;
+
+            xhr.open("GET", url);
+            xhr.setRequestHeader("Authorization", `Client-ID ${key}`);
+
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    const data = JSON.parse(xhr.responseText);
+                    displayImages(data.results);
+                } else {
+                    statusText.textContent = "Error: " + xhr.status + " " + xhr.statusText;
+                }
+            };
+
+            xhr.onerror = function() {
+                statusText.textContent = "Network error occurred.";
+            };
+
+            xhr.send();
+        }
+
+        function searchFetchPromises(query, key) {
+            statusText.textContent = "Loading with Fetch (Promises)...";
+            gallery.innerHTML = "";
+
+            const url = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=12`;
+
+            fetch(url, {
+                headers: {
+                    "Authorization": `Client-ID ${key}`
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("HTTP error " + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                displayImages(data.results);
+            })
+            .catch(error => {
+                statusText.textContent = "Error: " + error.message;
+            });
+        }
+
+        async function searchAsyncAwait(query, key) {
+            statusText.textContent = "Loading with Fetch (Async/Await)...";
+            gallery.innerHTML = "";
+
+            const url = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=12`;
+
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        "Authorization": `Client-ID ${key}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("HTTP error " + response.status);
+                }
+
+                const data = await response.json();
+                displayImages(data.results);
+            } catch (error) {
+                statusText.textContent = "Error: " + error.message;
+            }
+        }
+
+        btnXhr.addEventListener("click", function() {
+            const key = getKey();
+            if (key) searchXHR(searchInput.value, key);
+        });
+
+        btnPromises.addEventListener("click", function() {
+            const key = getKey();
+            if (key) searchFetchPromises(searchInput.value, key);
+        });
+
+        btnAsync.addEventListener("click", function() {
+            const key = getKey();
+            if (key) searchAsyncAwait(searchInput.value, key);
+        });
+
+        searchInput.addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                btnAsync.click();
+            }
+        });
+    </script>
+</body>
+</html>
