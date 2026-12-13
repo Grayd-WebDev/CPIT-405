@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Shrinker</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@remix-run/router@1.6.1/dist/router.umd.min.js"></script>
+    <script src="https://unpkg.com/react-router@6.11.2/dist/umd/react-router.production.min.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.11.2/dist/umd/react-router-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        nav {
+            margin-bottom: 25px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        nav a {
+            margin-right: 15px;
+            text-decoration: none;
+            color: #0066cc;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 26px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="url"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        button {
+            margin-top: 20px;
+            background-color: #0066cc;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background-color: #0052a3;
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #eef6ff;
+            border: 1px solid #cce0ff;
+            border-radius: 4px;
+        }
+
+        .result-box h3 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .result-box a {
+            color: #0066cc;
+            font-weight: bold;
+            word-break: break-all;
+        }
+
+        .about-section p {
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { HashRouter, Routes, Route, Link } = ReactRouterDOM;
+        const { useState } = React;
+
+        function Navigation() {
+            return (
+                <nav>
+                    <Link to="/">Home</Link>
+                    <Link to="/about">About us</Link>
+                </nav>
+            );
+        }
+
+        function Home() {
+            const [longUrl, setLongUrl] = useState("");
+            const [shortCode, setShortCode] = useState("");
+            const [shortenedUrl, setShortenedUrl] = useState("");
+            const [targetUrl, setTargetUrl] = useState("");
+
+            function handleShorten(e) {
+                e.preventDefault();
+                if (!longUrl.trim()) return;
+
+                let code = shortCode.trim();
+                if (!code) {
+                    code = Math.random().toString(36).substring(2, 8);
+                }
+
+                setShortenedUrl(`https://cpt405.co/${code}`);
+                setTargetUrl(longUrl.trim());
+            }
+
+            return (
+                <div>
+                    <h1>Link Shrinker</h1>
+                    <form onSubmit={handleShorten}>
+                        <label>Long URL:</label>
+                        <input
+                            type="url"
+                            placeholder="https://react.dev/learn/reusing-logic-with-custom-hooks"
+                            value={longUrl}
+                            onChange={(e) => setLongUrl(e.target.value)}
+                            required
+                        />
+
+                        <label>Enter short code:</label>
+                        <input
+                            type="text"
+                            placeholder="react101"
+                            value={shortCode}
+                            onChange={(e) => setShortCode(e.target.value)}
+                        />
+
+                        <button type="submit">Shorten</button>
+                    </form>
+
+                    {shortenedUrl && (
+                        <div className="result-box">
+                            <h3>Short URL</h3>
+                            <a href={targetUrl} target="_blank" rel="noreferrer">
+                                {shortenedUrl}
+                            </a>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function About() {
+            return (
+                <div className="about-section">
+                    <h1>About us</h1>
+                    <p>
+                        Link Shrinker is a React application built for CPIT-405 (Internet Applications)
+                        at King Abdulaziz University.
+                    </p>
+                    <p>
+                        It shortens long URLs into concise shareable links and supports custom short codes
+                        using React state management and React Router.
+                    </p>
+                </div>
+            );
+        }
+
+        function App() {
+            return (
+                <HashRouter>
+                    <div className="container">
+                        <Navigation />
+                        <Routes>
+                            <Route path="/" element={<Home />} />
+                            <Route path="/about" element={<About />} />
+                        </Routes>
+                    </div>
+                </HashRouter>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+</body>
+</html>
