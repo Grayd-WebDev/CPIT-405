@@ -1,67 +1,27 @@
-# CPIT-405: Simple Web Application
-## Task Management Web Application
+# CPIT-405 Assignment - Task Management Web Application
 
-### Overview
-This project is a web-based Task Management Application built for the **CPIT-405: Internet Applications** course. It allows users to create, view, update, delete, and search tasks. The application interacts with a MariaDB database via PHP using prepared statements, and communicates asynchronously using the JavaScript Fetch API without reloading the page.
+A simple Task Management web application built using HTML, CSS, JavaScript (Fetch API), PHP, and MariaDB.
 
----
+## Project Files
 
-### Technologies Used
-- **Frontend:** HTML5, CSS3, JavaScript (Vanilla JS, Fetch API)
-- **Backend:** PHP (with prepared statements)
-- **Database:** MariaDB / MySQL
-- **Environment:** XAMPP (Apache & MariaDB)
+- `index.html` - Main page with task form, search bar, and tasks table
+- `style.css` - External stylesheet with Pending/Completed styling and mobile responsiveness
+- `script.js` - Form validation, live search filter, delete confirmation, and Fetch API requests
+- `db.php` - PHP MariaDB connection file
+- `api.php` - PHP backend for retrieving, adding, updating, and deleting tasks using prepared statements
+- `database.sql` - SQL export creating the `task_db` database and `tasks` table
 
----
+## Setup and Running Locally (XAMPP)
 
-### Folder Structure
-```text
-CPIT405_Assignment_StudentID/
-│
-├── index.html        # Main HTML user interface
-├── style.css         # External stylesheet for styling and responsiveness
-├── script.js         # JavaScript for DOM, validation, search filter, and AJAX
-├── db.php            # Database connection configuration
-├── api.php           # PHP backend handling database CRUD operations
-├── database.sql      # Database schema and initial sample data
-└── README.md         # Instructions and documentation
-```
+1. Install and open **XAMPP Control Panel**, then start **Apache** and **MySQL** (MariaDB).
+2. Open `http://localhost/phpmyadmin` in your browser.
+3. Go to the **Import** tab, select `database.sql`, and click **Import** to create `task_db` and the `tasks` table.
+4. Copy the project folder into your XAMPP `htdocs` directory:
+   - Windows: `C:\xampp\htdocs\CPIT405_Assignment_StudentID`
+   - macOS: `/Applications/XAMPP/xamppfiles/htdocs/CPIT405_Assignment_StudentID`
+5. Open your browser and visit:
+   `http://localhost/CPIT405_Assignment_StudentID/index.html`
 
----
+## Database Configuration
 
-### Setup and How to Run the Application
-
-#### Step 1: Start XAMPP
-1. Open the **XAMPP Control Panel**.
-2. Start both **Apache** and **MySQL** modules.
-
-#### Step 2: Import the Database
-1. Open your browser and go to `http://localhost/phpmyadmin`.
-2. Click on the **Import** tab.
-3. Choose the `database.sql` file included in this project folder.
-4. Click **Import** (or **Go**) at the bottom.
-   *(This creates the `task_db` database and the `tasks` table with sample data).*
-
-#### Step 3: Place Project in XAMPP `htdocs`
-1. Copy the folder `CPIT405_Assignment_StudentID` into your XAMPP web root directory:
-   - On Windows: `C:\xampp\htdocs\CPIT405_Assignment_StudentID`
-   - On macOS: `/Applications/XAMPP/xamppfiles/htdocs/CPIT405_Assignment_StudentID`
-
-#### Step 4: Run the Application
-1. Open your browser and navigate to:
-   ```text
-   http://localhost/CPIT405_Assignment_StudentID/index.html
-   ```
-2. You can now add, search, mark status, and delete tasks.
-
----
-
-### Features Implemented
-- **HTML Form & Table:** Form for task title and description; clean table display for tasks.
-- **CSS Styling & Responsiveness:** Clean layout with visual differentiation between *Pending* (yellow/orange badge) and *Completed* (green badge with strikethrough effect). Adapts to mobile screens.
-- **JavaScript Validation:** Prevents submission if the task title is empty.
-- **Search / Filter:** Live client-side filtering by task title as you type.
-- **Confirmation Dialog:** Asks for confirmation (`confirm()`) before deleting any task.
-- **AJAX & Fetch API:** All operations (load, add, toggle status, delete) update the table dynamically without any full page reload.
-- **Secure Database Queries:** Uses prepared statements (`$conn->prepare()`) in PHP to prevent SQL injection.
-
+If your MariaDB credentials differ from the default XAMPP setup (`root` with an empty password), update `$servername`, `$username`, `$password`, and `$dbname` in `db.php`.

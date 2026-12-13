@@ -1,37 +1,47 @@
-// Wait for DOM to load
-document.addEventListener("DOMContentLoaded", function () {
-    loadTasks();
+let allTasks = [];
 
+document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("taskForm");
+    const titleInput = document.getElementById("taskTitle");
+    const descInput = document.getElementById("taskDesc");
+    const errorMsg = document.getElementById("errorMsg");
     const searchInput = document.getElementById("searchInput");
 
-    // Add new task
+    loadTasks();
+
+    titleInput.addEventListener("input", function () {
+        if (titleInput.value.trim() !== "") {
+            errorMsg.textContent = "";
+        }
+    });
+
     form.addEventListener("submit", function (e) {
         e.preventDefault();
 
-        const titleInput = document.getElementById("taskTitle");
-        const descInput = document.getElementById("taskDesc");
-        const titleValue = titleInput.value.trim();
-        const descValue = descInput.value.trim();
+        const title = titleInput.value.trim();
+        const description = descInput.value.trim();
 
-        // Validation: title must not be empty
-        if (titleValue === "") {
-            alert("Please enter a task title.");
+        if (title === "") {
+            errorMsg.textContent = "Task title cannot be empty.";
             titleInput.focus();
             return;
         }
 
+        errorMsg.textContent = "";
+
         const formData = new FormData();
         formData.append("action", "add_task");
-        formData.append("title", titleValue);
-        formData.append("description", descValue);
+        formData.append("title", title);
+        formData.append("description", description);
 
-        // Send AJAX request using Fetch API
         fetch("api.php", {
             method: "POST",
             body: formData
         })
         .then(function (response) {
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
             return response.json();
         })
         .then(function (data) {
@@ -40,81 +50,128 @@ document.addEventListener("DOMContentLoaded", function () {
                 descInput.value = "";
                 loadTasks();
             } else {
-                alert("Error: " + (data.message || "Failed to add task"));
+                errorMsg.textContent = data.message || "Could not add task.";
             }
         })
-        .catch(function (error) {
-            console.error("Error adding task:", error);
-            alert("Failed to connect to the server.");
+        .catch(function () {
+            errorMsg.textContent = "Could not connect to PHP backend. Run this app on a PHP server (e.g. XAMPP).";
         });
     });
 
-    // Real-time search/filter tasks by title
     searchInput.addEventListener("input", function () {
-        const query = searchInput.value.toLowerCase();
-        const rows = document.querySelectorAll("#taskBody tr");
-
-        rows.forEach(function (row) {
-            const titleCell = row.querySelector(".task-title");
-            if (titleCell) {
-                const titleText = titleCell.textContent.toLowerCase();
-                if (titleText.includes(query)) {
-                    row.style.display = "";
-                } else {
-                    row.style.display = "none";
-                }
-            }
-        });
+        renderTasks();
     });
 });
 
-// Load tasks from backend and render into table
 function loadTasks() {
     fetch("api.php?action=get_tasks")
         .then(function (response) {
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
             return response.json();
         })
-        .then(function (tasks) {
-            const tbody = document.getElementById("taskBody");
-            tbody.innerHTML = "";
-
-            if (!tasks || tasks.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="empty-message">No tasks found. Add a new task above!</td></tr>';
-                return;
+        .then(function (data) {
+            if (Array.isArray(data)) {
+                allTasks = data;
+                renderTasks();
+            } else {
+                showTableMessage(data.message || "Failed to load tasks.");
             }
-
-            tasks.forEach(function (task) {
-                const tr = document.createElement("tr");
-                const isCompleted = task.status === "Completed";
-
-                if (isCompleted) {
-                    tr.classList.add("task-completed");
-                }
-
-                const statusClass = isCompleted ? "status-completed" : "status-pending";
-                const toggleBtnText = isCompleted ? "Mark Pending" : "Mark Completed";
-                const nextStatus = isCompleted ? "Pending" : "Completed";
-
-                tr.innerHTML = `
-                    <td>${task.id}</td>
-                    <td class="task-title">${escapeHtml(task.title)}</td>
-                    <td>${escapeHtml(task.description || "-")}</td>
-                    <td><span class="status-badge ${statusClass}">${task.status}</span></td>
-                    <td>
-                        <button class="btn-action btn-status" onclick="updateTaskStatus(${task.id}, '${nextStatus}')">${toggleBtnText}</button>
-                        <button class="btn-action btn-delete" onclick="deleteTask(${task.id})">Delete</button>
-                    </td>
-                `;
-
-                tbody.appendChild(tr);
-            });
         })
-        .catch(function (error) {
-            console.error("Error loading tasks:", error);
+        .catch(function () {
+            showTableMessage("Unable to load tasks. Make sure Apache and MariaDB are running.");
         });
 }
 
-// Update task status (Pending <-> Completed)
+function renderTasks() {
+    const tbody = document.getElementById("taskBody");
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+    const filtered = allTasks.filter(function (task) {
+        return task.title.toLowerCase().includes(query);
+    });
+
+    tbody.innerHTML = "";
+
+    if (allTasks.length === 0) {
+        showTableMessage("No tasks yet. Add a task above.");
+        return;
+    }
+
+    if (filtered.length === 0) {
+        showTableMessage("No tasks match your search.");
+        return;
+    }
+
+    filtered.forEach(function (task) {
+        const tr = document.createElement("tr");
+        const isCompleted = task.status === "Completed";
+
+        if (isCompleted) {
+            tr.classList.add("task-completed");
+        }
+
+        const idTd = document.createElement("td");
+        idTd.textContent = task.id;
+
+        const titleTd = document.createElement("td");
+        titleTd.className = "task-title";
+        titleTd.textContent = task.title;
+
+        const descTd = document.createElement("td");
+        descTd.textContent = task.description || "-";
+
+        const statusTd = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "status-badge " + (isCompleted ? "status-completed" : "status-pending");
+        badge.textContent = task.status;
+        statusTd.appendChild(badge);
+
+        const actionsTd = document.createElement("td");
+        actionsTd.className = "actions-cell";
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "btn-action btn-status";
+        toggleBtn.textContent = isCompleted ? "Mark Pending" : "Mark Completed";
+        toggleBtn.addEventListener("click", function () {
+            updateTaskStatus(task.id, isCompleted ? "Pending" : "Completed");
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn-action btn-delete";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.addEventListener("click", function () {
+            deleteTask(task.id);
+        });
+
+        actionsTd.appendChild(toggleBtn);
+        actionsTd.appendChild(deleteBtn);
+
+        tr.appendChild(idTd);
+        tr.appendChild(titleTd);
+        tr.appendChild(descTd);
+        tr.appendChild(statusTd);
+        tr.appendChild(actionsTd);
+
+        tbody.appendChild(tr);
+    });
+}
+
+function showTableMessage(message) {
+    const tbody = document.getElementById("taskBody");
+    tbody.innerHTML = "";
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 5;
+    td.className = "empty-message";
+    td.textContent = message;
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+}
+
 function updateTaskStatus(id, newStatus) {
     const formData = new FormData();
     formData.append("action", "update_status");
@@ -126,24 +183,25 @@ function updateTaskStatus(id, newStatus) {
         body: formData
     })
     .then(function (response) {
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
         return response.json();
     })
     .then(function (data) {
         if (data.status === "success") {
             loadTasks();
         } else {
-            alert("Error updating status: " + (data.message || "Failed"));
+            alert(data.message || "Failed to update task status.");
         }
     })
-    .catch(function (error) {
-        console.error("Error updating status:", error);
+    .catch(function () {
+        alert("Could not connect to server.");
     });
 }
 
-// Delete task with confirmation dialog
 function deleteTask(id) {
-    const confirmed = confirm("Are you sure you want to delete this task?");
-    if (!confirmed) {
+    if (!confirm("Are you sure you want to delete this task?")) {
         return;
     }
 
@@ -156,25 +214,19 @@ function deleteTask(id) {
         body: formData
     })
     .then(function (response) {
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
         return response.json();
     })
     .then(function (data) {
         if (data.status === "success") {
             loadTasks();
         } else {
-            alert("Error deleting task: " + (data.message || "Failed"));
+            alert(data.message || "Failed to delete task.");
         }
     })
-    .catch(function (error) {
-        console.error("Error deleting task:", error);
+    .catch(function () {
+        alert("Could not connect to server.");
     });
 }
-
-// Helper function to prevent XSS in displayed text
-function escapeHtml(text) {
-    if (!text) return "";
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
-}
-
