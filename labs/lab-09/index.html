@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPIT-405 Lab 9 - Recipe Search</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@remix-run/router@1.6.1/dist/router.umd.min.js"></script>
+    <script src="https://unpkg.com/react-router@6.11.2/dist/umd/react-router.production.min.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.11.2/dist/umd/react-router-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #fff;
+            color: #333;
+        }
+
+        .app-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background-color: #333;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            color: #ddd;
+            text-decoration: none;
+            margin-right: 18px;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        .api-key-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .api-key-box input {
+            padding: 5px 8px;
+            font-size: 12px;
+            border: 1px solid #666;
+            border-radius: 3px;
+            background: #222;
+            color: #fff;
+            width: 220px;
+        }
+
+        .main-content {
+            flex: 1;
+            max-width: 1180px;
+            width: 100%;
+            margin: 20px auto;
+            padding: 0 16px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 24px;
+        }
+
+        .search-form input {
+            flex: 1;
+            padding: 10px 12px;
+            font-size: 15px;
+            border: 1px solid #999;
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .search-form button {
+            background-color: #007979;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+
+        .search-form button:hover {
+            background-color: #005f5f;
+        }
+
+        .status-msg {
+            text-align: center;
+            color: #555;
+            margin: 24px 0;
+            font-size: 15px;
+        }
+
+        .error-msg {
+            text-align: center;
+            color: #c0392b;
+            margin: 20px 0;
+            font-size: 15px;
+        }
+
+        .recipe-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+        }
+
+        .recipe-card {
+            width: 175px;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .recipe-card img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .recipe-card a {
+            color: #1a23b8;
+            font-weight: bold;
+            font-size: 14px;
+            text-decoration: underline;
+            line-height: 1.35;
+        }
+
+        .recipe-card a:hover {
+            color: #007979;
+        }
+
+        .details-container {
+            max-width: 800px;
+            margin: 10px auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 16px;
+            color: #007979;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .details-container h1 {
+            font-size: 26px;
+            margin-bottom: 16px;
+        }
+
+        .details-image {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .details-section {
+            margin-bottom: 22px;
+        }
+
+        .details-section h2 {
+            font-size: 19px;
+            margin-bottom: 10px;
+            color: #222;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 5px;
+        }
+
+        .details-section ul,
+        .details-section ol {
+            padding-left: 22px;
+            line-height: 1.7;
+        }
+
+        .details-section p {
+            line-height: 1.7;
+        }
+
+        .about-container {
+            max-width: 700px;
+            margin: 10px auto;
+        }
+
+        .about-container h1 {
+            margin-bottom: 14px;
+        }
+
+        .about-container p {
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .footer {
+            background-color: #f1f1f1;
+            text-align: center;
+            padding: 16px;
+            font-size: 13px;
+            color: #555;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { HashRouter, Routes, Route, Link, useParams } = ReactRouterDOM;
+        const { useState, useEffect } = React;
+
+        const DEFAULT_API_KEY = "";
+
+        function Home({ apiKey }) {
+            const [query, setQuery] = useState("pasta");
+            const [recipes, setRecipes] = useState([]);
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState("");
+            const [searched, setSearched] = useState(false);
+
+            async function handleSearch(e) {
+                e.preventDefault();
+                const trimmed = query.trim();
+                if (!trimmed) return;
+
+                if (!apiKey.trim()) {
+                    setError("Please enter your Spoonacular API key in the top-right bar.");
+                    return;
+                }
+
+                setLoading(true);
+                setError("");
+                setSearched(true);
+
+                try {
+                    const url = `https://api.spoonacular.com/recipes/complexSearch?apiKey=${encodeURIComponent(apiKey.trim())}&query=${encodeURIComponent(trimmed)}`;
+                    const response = await fetch(url);
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.message || "Failed to fetch recipes.");
+                    }
+
+                    setRecipes(data.results || []);
+                } catch (err) {
+                    setError(err.message || "Error fetching recipes.");
+                    setRecipes([]);
+                } finally {
+                    setLoading(false);
+                }
+            }
+
+            return (
+                <div>
+                    <form className="search-form" onSubmit={handleSearch}>
+                        <input
+                            type="text"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Search for recipes (e.g. pasta)"
+                        />
+                        <button type="submit">SEARCH</button>
+                    </form>
+
+                    {loading && <p className="status-msg">Loading recipes...</p>}
+                    {error && <p className="error-msg">{error}</p>}
+                    {!loading && !error && searched && recipes.length === 0 && (
+                        <p className="status-msg">No recipes found.</p>
+                    )}
+
+                    <div className="recipe-grid">
+                        {recipes.map((recipe) => (
+                            <div className="recipe-card" key={recipe.id}>
+                                <img src={recipe.image} alt={recipe.title} />
+                                <Link to={`/recipe/${recipe.id}`}>{recipe.title}</Link>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function RecipeDetails({ apiKey }) {
+            const { id } = useParams();
+            const [recipe, setRecipe] = useState(null);
+            const [loading, setLoading] = useState(true);
+            const [error, setError] = useState("");
+
+            useEffect(() => {
+                if (!apiKey.trim()) {
+                    setError("Please enter your Spoonacular API key in the top-right bar.");
+                    setLoading(false);
+                    return;
+                }
+
+                let cancelled = false;
+                setLoading(true);
+                setError("");
+
+                fetch(`https://api.spoonacular.com/recipes/${id}/information?apiKey=${encodeURIComponent(apiKey.trim())}`)
+                    .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+                    .then(({ ok, data }) => {
+                        if (cancelled) return;
+                        if (!ok) {
+                            throw new Error(data.message || "Failed to load recipe details.");
+                        }
+                        setRecipe(data);
+                    })
+                    .catch((err) => {
+                        if (!cancelled) {
+                            setError(err.message || "Error loading recipe.");
+                        }
+                    })
+                    .finally(() => {
+                        if (!cancelled) {
+                            setLoading(false);
+                        }
+                    });
+
+                return () => {
+                    cancelled = true;
+                };
+            }, [id, apiKey]);
+
+            if (loading) {
+                return <p className="status-msg">Loading recipe details...</p>;
+            }
+
+            if (error) {
+                return (
+                    <div className="details-container">
+                        <Link className="back-link" to="/">&larr; Back to Search</Link>
+                        <p className="error-msg">{error}</p>
+                    </div>
+                );
+            }
+
+            if (!recipe) return null;
+
+            const steps =
+                recipe.analyzedInstructions &&
+                recipe.analyzedInstructions.length > 0
+                    ? recipe.analyzedInstructions[0].steps
+                    : [];
+
+            return (
+                <div className="details-container">
+                    <Link className="back-link" to="/">&larr; Back to Search</Link>
+                    <h1>{recipe.title}</h1>
+                    {recipe.image && (
+                        <img className="details-image" src={recipe.image} alt={recipe.title} />
+                    )}
+
+                    <div className="details-section">
+                        <h2>Ingredients</h2>
+                        {recipe.extendedIngredients && recipe.extendedIngredients.length > 0 ? (
+                            <ul>
+                                {recipe.extendedIngredients.map((item, index) => (
+                                    <li key={`${item.id}-${index}`}>{item.original}</li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p>No ingredients listed.</p>
+                        )}
+                    </div>
+
+                    <div className="details-section">
+                        <h2>Instructions</h2>
+                        {steps.length > 0 ? (
+                            <ol>
+                                {steps.map((step) => (
+                                    <li key={step.number}>{step.step}</li>
+                                ))}
+                            </ol>
+                        ) : recipe.instructions ? (
+                            <p>{recipe.instructions.replace(/<[^>]+>/g, "")}</p>
+                        ) : (
+                            <p>No instructions available.</p>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function About() {
+            return (
+                <div className="about-container">
+                    <h1>About</h1>
+                    <p>
+                        This React application was created for CPIT-405 Lab 9 (Working with APIs in React.js).
+                    </p>
+                    <p>
+                        It uses the Spoonacular API to search for recipes and view their full ingredients,
+                        instructions, and images using React Hooks (useState, useEffect) and React Router.
+                    </p>
+                </div>
+            );
+        }
+
+        function App() {
+            const [apiKey, setApiKey] = useState(() => {
+                return localStorage.getItem("spoonacular_api_key") || DEFAULT_API_KEY;
+            });
+
+            function handleKeyChange(e) {
+                const value = e.target.value;
+                setApiKey(value);
+                localStorage.setItem("spoonacular_api_key", value);
+            }
+
+            return (
+                <HashRouter>
+                    <div className="app-wrapper">
+                        <header className="navbar">
+                            <nav className="nav-links">
+                                <Link to="/">Home</Link>
+                                <Link to="/about">About</Link>
+                            </nav>
+                            <div className="api-key-box">
+                                <input
+                                    type="text"
+                                    value={apiKey}
+                                    onChange={handleKeyChange}
+                                    placeholder="Paste Spoonacular API Key"
+                                />
+                            </div>
+                        </header>
+
+                        <main className="main-content">
+                            <Routes>
+                                <Route path="/" element={<Home apiKey={apiKey} />} />
+                                <Route path="/recipe/:id" element={<RecipeDetails apiKey={apiKey} />} />
+                                <Route path="/about" element={<About />} />
+                            </Routes>
+                        </main>
+
+                        <footer className="footer">
+                            CPIT-405 | React Examples
+                        </footer>
+                    </div>
+                </HashRouter>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+</body>
+</html>
