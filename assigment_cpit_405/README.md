@@ -17,10 +17,10 @@ A simple Task Management web application built using HTML, CSS, JavaScript (Fetc
 2. Open `http://localhost/phpmyadmin` in your browser.
 3. Go to the **Import** tab, select `database.sql`, and click **Import** to create `task_db` and the `tasks` table.
 4. Copy the project folder into your XAMPP `htdocs` directory:
-   - Windows: `C:\xampp\htdocs\CPIT405_Assignment_StudentID`
-   - macOS: `/Applications/XAMPP/xamppfiles/htdocs/CPIT405_Assignment_StudentID`
+   - Windows: `C:\xampp\htdocs\CPIT405_Assignment_2248893`
+   - macOS: `/Applications/XAMPP/xamppfiles/htdocs/CPIT405_Assignment_2248893`
 5. Open your browser and visit:
-   `http://localhost/CPIT405_Assignment_StudentID/index.html`
+   `http://localhost/CPIT405_Assignment_2248893/index.html`
 
 ## Database Configuration
 

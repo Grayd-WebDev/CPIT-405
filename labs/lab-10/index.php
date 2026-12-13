@@ -1,6 +1,6 @@
 <?php
 // Name: Akhmed-Khan Makhmudov
-// Student ID: YOUR_STUDENT_ID
+// Student ID: 2248893
 
 function power($base, $exponent) {
     if ($exponent == 0) {
