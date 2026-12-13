@@ -32,11 +32,6 @@
         .navbar {
             background-color: #333;
             padding: 14px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
         }
 
         .nav-links a {
@@ -48,22 +43,6 @@
 
         .nav-links a:hover {
             color: #fff;
-        }
-
-        .api-key-box {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .api-key-box input {
-            padding: 5px 8px;
-            font-size: 12px;
-            border: 1px solid #666;
-            border-radius: 3px;
-            background: #222;
-            color: #fff;
-            width: 220px;
         }
 
         .main-content {
@@ -240,9 +219,9 @@
         const { HashRouter, Routes, Route, Link, useParams } = ReactRouterDOM;
         const { useState, useEffect } = React;
 
-        const DEFAULT_API_KEY = "";
+        const API_KEY = "e816906aa98944f3a37412b828528376";
 
-        function Home({ apiKey }) {
+        function Home() {
             const [query, setQuery] = useState("pasta");
             const [recipes, setRecipes] = useState([]);
             const [loading, setLoading] = useState(false);
@@ -254,17 +233,12 @@
                 const trimmed = query.trim();
                 if (!trimmed) return;
 
-                if (!apiKey.trim()) {
-                    setError("Please enter your Spoonacular API key in the top-right bar.");
-                    return;
-                }
-
                 setLoading(true);
                 setError("");
                 setSearched(true);
 
                 try {
-                    const url = `https://api.spoonacular.com/recipes/complexSearch?apiKey=${encodeURIComponent(apiKey.trim())}&query=${encodeURIComponent(trimmed)}`;
+                    const url = `https://api.spoonacular.com/recipes/complexSearch?apiKey=${API_KEY}&query=${encodeURIComponent(trimmed)}`;
                     const response = await fetch(url);
                     const data = await response.json();
 
@@ -311,24 +285,18 @@
             );
         }
 
-        function RecipeDetails({ apiKey }) {
+        function RecipeDetails() {
             const { id } = useParams();
             const [recipe, setRecipe] = useState(null);
             const [loading, setLoading] = useState(true);
             const [error, setError] = useState("");
 
             useEffect(() => {
-                if (!apiKey.trim()) {
-                    setError("Please enter your Spoonacular API key in the top-right bar.");
-                    setLoading(false);
-                    return;
-                }
-
                 let cancelled = false;
                 setLoading(true);
                 setError("");
 
-                fetch(`https://api.spoonacular.com/recipes/${id}/information?apiKey=${encodeURIComponent(apiKey.trim())}`)
+                fetch(`https://api.spoonacular.com/recipes/${id}/information?apiKey=${API_KEY}`)
                     .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
                     .then(({ ok, data }) => {
                         if (cancelled) return;
@@ -351,7 +319,7 @@
                 return () => {
                     cancelled = true;
                 };
-            }, [id, apiKey]);
+            }, [id]);
 
             if (loading) {
                 return <p className="status-msg">Loading recipe details...</p>;
@@ -429,16 +397,6 @@
         }
 
         function App() {
-            const [apiKey, setApiKey] = useState(() => {
-                return localStorage.getItem("spoonacular_api_key") || DEFAULT_API_KEY;
-            });
-
-            function handleKeyChange(e) {
-                const value = e.target.value;
-                setApiKey(value);
-                localStorage.setItem("spoonacular_api_key", value);
-            }
-
             return (
                 <HashRouter>
                     <div className="app-wrapper">
@@ -447,20 +405,12 @@
                                 <Link to="/">Home</Link>
                                 <Link to="/about">About</Link>
                             </nav>
-                            <div className="api-key-box">
-                                <input
-                                    type="text"
-                                    value={apiKey}
-                                    onChange={handleKeyChange}
-                                    placeholder="Paste Spoonacular API Key"
-                                />
-                            </div>
                         </header>
 
                         <main className="main-content">
                             <Routes>
-                                <Route path="/" element={<Home apiKey={apiKey} />} />
-                                <Route path="/recipe/:id" element={<RecipeDetails apiKey={apiKey} />} />
+                                <Route path="/" element={<Home />} />
+                                <Route path="/recipe/:id" element={<RecipeDetails />} />
                                 <Route path="/about" element={<About />} />
                             </Routes>
                         </main>

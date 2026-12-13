@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Link, useParams } from "react-router-dom";
 
-const API_KEY = "PASTE_YOUR_API_KEY_HERE";
+const API_KEY = "e816906aa98944f3a37412b828528376";
 
 function Home() {
   const [query, setQuery] = useState("pasta");
